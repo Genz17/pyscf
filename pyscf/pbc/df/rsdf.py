@@ -160,15 +160,17 @@ cell.dimension=3 with large vacuum.""")
             aftdf_df.verbose = self.verbose
             aftdf_df.max_memory = self.max_memory
 
-            if omega_eff > 1e-9 and with_k and exxdiv == 'smooth_vcut_ws':
-                from pyscf.pbc.lo.base import get_kmesh
+            if omega_eff > 1e-9 and with_k and exxdiv in ('smooth_vcut_ws',None,'ewald'):
+                sigma = omega_eff
+                if exxdiv == 'smooth_vcut_ws':
+                    from pyscf.pbc.lo.base import get_kmesh
 
-                kmesh = get_kmesh(self.cell, self.kpts)
-                Rc = get_ws_inradius(self.cell.lattice_vectors(), kmesh)
-                omega_stc = self.omega_dot_Rc / Rc
+                    kmesh = get_kmesh(self.cell, self.kpts)
+                    Rc = get_ws_inradius(self.cell.lattice_vectors(), kmesh)
+                    omega_stc = self.omega_dot_Rc / Rc
 
-                # Both Gaussian decay scales enter the LR-STC kernel.
-                sigma = max(omega_eff, omega_stc)
+                    # Both Gaussian decay scales enter the LR-STC kernel.
+                    sigma = max(omega_eff, omega_stc)
 
                 # Largest momentum transfer required for exchange.
                 kmax = max(
